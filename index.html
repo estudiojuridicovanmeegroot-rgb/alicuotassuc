@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlicuotasSuc — Fracciones Sucesorias</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    /* === RESET & BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      color: #1a1a1a;
+      background: #F5F4F0;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* === HEADER === */
+    header {
+      background: white;
+      border-bottom: 1px solid #E5E3DC;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.7rem 1rem;
+    }
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .header-subtitle {
+      font-size: 11.5px;
+      color: #6B6B6B;
+      margin-top: 1px;
+    }
+
+    /* === MAIN === */
+    main {
+      max-width: 680px;
+      margin: 1.25rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* === CARD === */
+    .card {
+      background: white;
+      border: 1px solid #E5E3DC;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6B6B6B;
+      margin-bottom: 1rem;
+    }
+    .divider {
+      height: 1px;
+      background: #E5E3DC;
+      margin: 1rem 0;
+    }
+
+    /* === FRACTION INPUT === */
+    .fraction-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .fraction-input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .fraction-input {
+      width: 84px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      border: 1px solid #E5E3DC;
+      border-radius: 8px;
+      padding: 0.35rem 0.4rem;
+      background: #F9F8F5;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s ease;
+      font-family: inherit;
+    }
+    .fraction-input:focus { border-color: #1D9E75; background: white; }
+    .fraction-line {
+      width: 84px;
+      height: 2px;
+      background: #1a1a1a;
+      margin: 5px 0;
+      border-radius: 1px;
+    }
+
+    .fraction-info-wrap { flex: 1; min-width: 160px; }
+    .fraction-info-badge {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #3B6D11;
+      background: #EAF3DE;
+      border-radius: 8px;
+      padding: 0.5rem 0.8rem;
+      display: inline-block;
+      line-height: 1.4;
+    }
+    .validation-msg {
+      font-size: 12px;
+      color: #A32D2D;
+      margin-top: 0.4rem;
+      display: none;
+    }
+    .validation-msg.visible { display: block; }
+
+    /* === QUICK BUTTONS === */
+    .quick-label {
+      font-size: 11.5px;
+      color: #6B6B6B;
+      font-weight: 500;
+      margin-bottom: 0.45rem;
+    }
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .quick-btn {
+      background: white;
+      border: 1px solid #D5D3CC;
+      border-radius: 20px;
+      padding: 0.22rem 0.65rem;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+      color: #1a1a1a;
+    }
+    .quick-btn:hover { background: #F0EFE9; border-color: #A8A69F; }
+    .quick-btn.active {
+      background: #1D9E75;
+      border-color: #1D9E75;
+      color: white;
+    }
+
+    /* === HEIRS === */
+    .heirs-control {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .heirs-control-label { font-weight: 500; }
+    .count-control {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .count-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #D5D3CC;
+      background: white;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+      font-family: inherit;
+      color: #1a1a1a;
+    }
+    .count-btn:hover:not(:disabled) { background: #F0EFE9; }
+    .count-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .count-display {
+      font-size: 20px;
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+    }
+    .heirs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .heir-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .heir-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #E8E6DF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #5A5850;
+    }
+    .heir-name-input {
+      flex: 1;
+      border: 1px solid #E5E3DC;
+      border-radius: 8px;
+      padding: 0.32rem 0.65rem;
+      font-size: 14px;
+      background: #F9F8F5;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+      color: #1a1a1a;
+    }
+    .heir-name-input:focus { border-color: #1D9E75; background: white; }
+
+    /* === RESULT === */
+    .operation-tag {
+      font-size: 12.5px;
+      color: #6B6B6B;
+      margin-bottom: 0.85rem;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .result-grid.single {
+      grid-template-columns: 1fr;
+    }
+    .result-grid.single .result-block.simplified {
+      max-width: 240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .result-block {
+      border-radius: 10px;
+      padding: 1rem 0.9rem;
+      text-align: center;
+    }
+    .result-block.simplified {
+      background: #F5F4F0;
+      border: 1px solid #E5E3DC;
+    }
+    .result-block.original {
+      background: #E6F1FB;
+      border: 1px solid #C3D9EF;
+    }
+    .result-block-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6B6B6B;
+      margin-bottom: 0.65rem;
+    }
+    .result-block.original .result-block-label { color: #0C447C; }
+
+    .result-fraction {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+    .result-num, .result-den {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #1a1a1a;
+    }
+    .result-block.original .result-num,
+    .result-block.original .result-den { color: #0C447C; }
+    .result-frac-line {
+      width: 48px;
+      height: 2px;
+      background: #1a1a1a;
+      margin: 4px 0;
+      border-radius: 1px;
+    }
+    .result-block.original .result-frac-line { background: #0C447C; }
+
+    .result-desc {
+      font-size: 12px;
+      color: #6B6B6B;
+      line-height: 1.45;
+    }
+    .result-block.original .result-desc { color: #0C447C; }
+
+    /* === CHARTS === */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .chart-block { }
+    .chart-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6B6B6B;
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+    .chart-container {
+      height: 155px;
+      position: relative;
+    }
+    .chart-legend {
+      margin-top: 0.55rem;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      margin-bottom: 1px;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .legend-text { color: #444; }
+
+    /* === BUTTONS === */
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      border: 1px solid #D5D3CC;
+      background: white;
+      color: #1a1a1a;
+    }
+    .btn:hover { background: #F5F4F0; }
+
+    .btn-full { width: 100%; }
+
+    .btn-new {
+      font-size: 13px;
+      padding: 0.32rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: transparent;
+      color: #A32D2D;
+      font-size: 12.5px;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+    .btn-danger:hover { background: #FBE9E9; border-color: #F0C8C8; }
+
+    .btn-copied {
+      background: #EAF3DE !important;
+      border-color: #AACF7A !important;
+      color: #3B6D11 !important;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .action-row .btn-full { flex: 1; }
+
+    /* === HISTORY === */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #F0EFE9;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #E5E3DC;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #5A5850;
+    }
+    .history-text {
+      font-size: 13px;
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+    .history-names {
+      font-size: 12px;
+      color: #6B6B6B;
+    }
+    .history-empty {
+      font-size: 13px;
+      color: #B0ADA4;
+      font-style: italic;
+      padding: 0.25rem 0;
+    }
+
+    /* === PLACEHOLDER === */
+    .result-placeholder {
+      text-align: center;
+      color: #B0ADA4;
+      font-size: 13px;
+      padding: 2rem 0;
+      font-style: italic;
+    }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: #B0ADA4;
+      padding: 1.5rem 1rem 1rem;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 520px) {
+      .result-grid { grid-template-columns: 1fr; }
+      .result-grid.single .result-block.simplified { max-width: 100%; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .action-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-title">AlicuotasSuc</div>
+      <div class="header-subtitle">Calculadora de fracciones sucesorias</div>
+    </div>
+    <button class="btn btn-new" id="btnNew">Nuevo cálculo</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ CARD: FRACCIÓN DEL CAUSANTE ═══ -->
+  <div class="card">
+    <div class="card-title">Fracción del causante</div>
+
+    <div class="fraction-row">
+      <div class="fraction-input-group">
+        <input type="number" class="fraction-input" id="inputN" min="1" max="9999" value="1" autocomplete="off">
+        <div class="fraction-line"></div>
+        <input type="number" class="fraction-input" id="inputD" min="1" max="9999" value="2" autocomplete="off">
+      </div>
+      <div class="fraction-info-wrap">
+        <div class="fraction-info-badge" id="fractionInfo">1/2 = 50% del inmueble</div>
+        <div class="validation-msg" id="validationMsg">El numerador no puede superar al denominador.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="quick-label">Acceso rápido</div>
+    <div class="quick-btns">
+      <button class="quick-btn" data-n="1" data-d="1">1/1</button>
+      <button class="quick-btn active" data-n="1" data-d="2">1/2</button>
+      <button class="quick-btn" data-n="1" data-d="3">1/3</button>
+      <button class="quick-btn" data-n="1" data-d="4">1/4</button>
+      <button class="quick-btn" data-n="1" data-d="6">1/6</button>
+      <button class="quick-btn" data-n="1" data-d="8">1/8</button>
+      <button class="quick-btn" data-n="3" data-d="4">3/4</button>
+      <button class="quick-btn" data-n="2" data-d="3">2/3</button>
+    </div>
+  </div>
+
+  <!-- ═══ CARD: HEREDEROS ═══ -->
+  <div class="card">
+    <div class="card-title">Herederos</div>
+
+    <div class="heirs-control">
+      <span class="heirs-control-label">Cantidad de herederos:</span>
+      <div class="count-control">
+        <button class="count-btn" id="btnMinus" title="Quitar heredero">−</button>
+        <span class="count-display" id="countDisplay">2</span>
+        <button class="count-btn" id="btnPlus" title="Agregar heredero">+</button>
+      </div>
+    </div>
+
+    <div class="heirs-list" id="heirsList"></div>
+  </div>
+
+  <!-- ═══ CARD: RESULTADO ═══ -->
+  <div class="card">
+    <div class="card-title">Resultado</div>
+    <div id="resultContent">
+      <div class="result-placeholder">Ingresá la fracción y la cantidad de herederos para ver el cálculo.</div>
+    </div>
+  </div>
+
+  <!-- ═══ CARD: HISTORIAL ═══ -->
+  <div class="card">
+    <div class="history-header">
+      <div class="card-title" style="margin-bottom:0">Historial de transmisiones</div>
+      <button class="btn btn-danger" id="btnClearHistory">Limpiar historial</button>
+    </div>
+    <div id="historyContent">
+      <div class="history-empty">No hay transmisiones registradas.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  AlicuotasSuc v1.0 &nbsp;·&nbsp; Estudio Jurídico Dr. Patricio Van Meegroot &nbsp;·&nbsp; Rojas, Bs. As.
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONSTANTES
+══════════════════════════════════════════ */
+
+const PAL = [
+  '#1D9E75','#378ADD','#D85A30','#D4537E',
+  '#BA7517','#7F77DD','#3B6D11','#A32D2D',
+  '#185FA5','#888780'
+];
+const REST_COLOR = '#D3D1C7';
+const LS_KEY = 'alicuotassuc_history';
+
+/* ═══════════════════════════════════════════
+   ESTADO
+══════════════════════════════════════════ */
+
+const state = {
+  rawN: 1,
+  rawD: 2,
+  nHeirs: 2,
+  names: ['Heredero 1', 'Heredero 2'],
+  history: []
+};
+
+/* ═══════════════════════════════════════════
+   MATEMÁTICA EXACTA (sin decimales intermedios)
+══════════════════════════════════════════ */
+
+function gcd(a, b) {
+  return b === 0 ? Math.abs(a) : gcd(b, a % b);
+}
+
+function simplify(n, d) {
+  if (!n || !d) return { n: 0, d: 1 };
+  const g = gcd(Math.abs(n), Math.abs(d));
+  return { n: n / g, d: d / g };
+}
+
+function calcResults(rawN, rawD, nHeirs) {
+  const simpF = simplify(rawN, rawD);
+  const hf    = simplify(simpF.n, simpF.d * nHeirs);
+
+  // Fracción expresada en el denominador original del input
+  const origNum = hf.n * rawD / hf.d;
+  let orig = null;
+  if (Number.isInteger(origNum) && hf.d !== rawD) {
+    orig = { n: origNum, d: rawD };
+  }
+
+  return { simpF, hf, orig };
+}
+
+function toPercent(n, d) {
+  const val = Math.round((n / d) * 1e8) / 1e6; // evitar ruido flotante
+  return val.toString().replace(/(\.\d*[1-9])0+$/, '$1').replace(/\.0+$/, '') + '%';
+}
+
+function fStr(n, d) {
+  return n + '/' + d;
+}
+
+/* ═══════════════════════════════════════════
+   GRÁFICOS (Chart.js)
+══════════════════════════════════════════ */
+
+let chartBefore = null;
+let chartAfter  = null;
+
+function destroyCharts() {
+  if (chartBefore) { chartBefore.destroy(); chartBefore = null; }
+  if (chartAfter)  { chartAfter.destroy();  chartAfter  = null; }
+}
+
+function buildCharts(rawN, rawD, nHeirs, names, hf) {
+  destroyCharts();
+
+  const cbEl = document.getElementById('chartBefore');
+  const caEl = document.getElementById('chartAfter');
+  if (!cbEl || !caEl) return;
+
+  const causanteVal  = rawN / rawD;
+  const restBefore   = 1 - causanteVal;
+  const heirVal      = hf.n / hf.d;
+  const restAfter    = Math.max(0, 1 - heirVal * nHeirs);
+
+  const chartOpts = (datasets, labels) => ({
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: datasets.data, backgroundColor: datasets.colors, borderWidth: 2, borderColor: '#fff' }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => '  ' + toPercent(ctx.raw, 1)
+          }
+        }
+      },
+      cutout: '62%'
+    }
+  });
+
+  // Gráfico ANTES
+  chartBefore = new Chart(cbEl, chartOpts(
+    { data: [causanteVal, restBefore], colors: [PAL[0], REST_COLOR] },
+    ['Causante', 'Resto del inmueble']
+  ));
+
+  // Gráfico DESPUÉS
+  const afterData   = Array.from({ length: nHeirs }, () => heirVal);
+  afterData.push(restAfter);
+  const afterColors = names.map((_, i) => PAL[i % PAL.length]);
+  afterColors.push(REST_COLOR);
+  const afterLabels = names.map((n, i) => (n || 'Heredero ' + (i + 1)));
+  afterLabels.push('Resto del inmueble');
+
+  chartAfter = new Chart(caEl, chartOpts(
+    { data: afterData, colors: afterColors },
+    afterLabels
+  ));
+}
+
+/* ═══════════════════════════════════════════
+   RENDER: RESULTADO
+══════════════════════════════════════════ */
+
+function renderResult() {
+  const { rawN, rawD, nHeirs, names } = state;
+  const container = document.getElementById('resultContent');
+
+  // Validación
+  if (!rawN || !rawD || rawN > rawD) {
+    container.innerHTML = '<div class="result-placeholder">Ingresá una fracción válida (numerador ≤ denominador).</div>';
+    destroyCharts();
+    return;
+  }
+
+  const { simpF, hf, orig } = calcResults(rawN, rawD, nHeirs);
+  const pct          = toPercent(hf.n, hf.d);
+  const causantePct  = toPercent(rawN, rawD);
+  const restPct      = toPercent(rawD - rawN, rawD);
+
+  let html = '';
+
+  // Etiqueta de operación
+  html += `<div class="operation-tag">Operación: ${fStr(rawN, rawD)} ÷ ${nHeirs} heredero${nHeirs !== 1 ? 's' : ''}</div>`;
+
+  // Bloques de resultado
+  html += `<div class="result-grid${orig ? '' : ' single'}">`;
+
+  // Bloque: fracción simplificada
+  html += `
+    <div class="result-block simplified">
+      <div class="result-block-label">Fracción simplificada</div>
+      <div class="result-fraction">
+        <div class="result-num">${hf.n}</div>
+        <div class="result-frac-line"></div>
+        <div class="result-den">${hf.d}</div>
+      </div>
+      <div class="result-desc">
+        Cada heredero recibe <strong>${fStr(hf.n, hf.d)}</strong> del inmueble,<br>
+        equivalente al <strong>${pct}</strong>
+      </div>
+    </div>`;
+
+  // Bloque: denominador original (solo si aplica)
+  if (orig) {
+    html += `
+      <div class="result-block original">
+        <div class="result-block-label">Denominador original</div>
+        <div class="result-fraction">
+          <div class="result-num">${orig.n}</div>
+          <div class="result-frac-line"></div>
+          <div class="result-den">${orig.d}</div>
+        </div>
+        <div class="result-desc">
+          En denominador <strong>${rawD}</strong>:<br>
+          ${fStr(orig.n, orig.d)} = ${pct}
+        </div>
+      </div>`;
+  }
+
+  html += '</div>'; // fin result-grid
+
+  // Gráficos
+  html += '<div class="divider"></div>';
+  html += '<div class="charts-grid">';
+
+  // Gráfico ANTES
+  html += `
+    <div class="chart-block">
+      <div class="chart-title">Antes</div>
+      <div class="chart-container"><canvas id="chartBefore"></canvas></div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${PAL[0]}"></div>
+          <span class="legend-text">Causante · ${fStr(rawN, rawD)}`;
+  if (simpF.n !== rawN || simpF.d !== rawD) {
+    html += ` = ${fStr(simpF.n, simpF.d)}`;
+  }
+  html += ` · ${causantePct}</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${REST_COLOR}"></div>
+          <span class="legend-text">Resto · ${restPct}</span>
+        </div>
+      </div>
+    </div>`;
+
+  // Gráfico DESPUÉS
+  html += `
+    <div class="chart-block">
+      <div class="chart-title">Después</div>
+      <div class="chart-container"><canvas id="chartAfter"></canvas></div>
+      <div class="chart-legend">`;
+
+  for (let i = 0; i < nHeirs; i++) {
+    const nm = names[i] || ('Heredero ' + (i + 1));
+    let fracLabel = fStr(hf.n, hf.d);
+    if (orig) fracLabel += ' = ' + fStr(orig.n, orig.d);
+    html += `
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${PAL[i % PAL.length]}"></div>
+          <span class="legend-text">${escHtml(nm)} · ${fracLabel} · ${pct}</span>
+        </div>`;
+  }
+
+  html += `
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${REST_COLOR}"></div>
+          <span class="legend-text">Resto · ${restPct}</span>
+        </div>
+      </div>
+    </div>`;
+
+  html += '</div>'; // fin charts-grid
+
+  // Botones de acción
+  html += '<div class="divider"></div>';
+  html += `
+    <div class="action-row">
+      <button class="btn btn-full" id="btnCopy">Copiar para el expediente</button>
+      <button class="btn" id="btnTransmit">Transmitir esta fracción</button>
+    </div>`;
+
+  container.innerHTML = html;
+
+  // Inicializar charts tras insertar canvas en el DOM
+  requestAnimationFrame(() => buildCharts(rawN, rawD, nHeirs, names, hf));
+
+  document.getElementById('btnCopy').addEventListener('click', copyToClipboard);
+  document.getElementById('btnTransmit').addEventListener('click', transmit);
+}
+
+/* ═══════════════════════════════════════════
+   RENDER: LISTA DE HEREDEROS
+══════════════════════════════════════════ */
+
+function renderHeirsList() {
+  const list = document.getElementById('heirsList');
+  list.innerHTML = '';
+
+  for (let i = 0; i < state.nHeirs; i++) {
+    const row = document.createElement('div');
+    row.className = 'heir-row';
+
+    const num = document.createElement('div');
+    num.className = 'heir-number';
+    num.textContent = i + 1;
+
+    const inp = document.createElement('input');
+    inp.type        = 'text';
+    inp.className   = 'heir-name-input';
+    inp.placeholder = 'Heredero ' + (i + 1);
+    inp.value       = state.names[i] || '';
+    inp.dataset.idx = i;
+    inp.addEventListener('input', e => {
+      state.names[+e.target.dataset.idx] = e.target.value;
+      renderResult();
+    });
+
+    row.appendChild(num);
+    row.appendChild(inp);
+    list.appendChild(row);
+  }
+
+  document.getElementById('btnMinus').disabled = state.nHeirs <= 1;
+  document.getElementById('btnPlus').disabled  = state.nHeirs >= 10;
+  document.getElementById('countDisplay').textContent = state.nHeirs;
+}
+
+/* ═══════════════════════════════════════════
+   FRACTION INFO (actualización en tiempo real)
+══════════════════════════════════════════ */
+
+function updateFractionInfo() {
+  const { rawN, rawD } = state;
+  const badge   = document.getElementById('fractionInfo');
+  const validEl = document.getElementById('validationMsg');
+
+  if (!rawN || !rawD) {
+    badge.textContent = '—';
+    validEl.classList.remove('visible');
+    return;
+  }
+
+  if (rawN > rawD) {
+    validEl.classList.add('visible');
+    badge.textContent = '—';
+    return;
+  }
+
+  validEl.classList.remove('visible');
+
+  const simpF = simplify(rawN, rawD);
+  const pct   = toPercent(rawN, rawD);
+
+  if (simpF.n === rawN && simpF.d === rawD) {
+    badge.textContent = `${fStr(rawN, rawD)} = ${pct} del inmueble`;
+  } else {
+    badge.textContent = `${fStr(rawN, rawD)} = ${fStr(simpF.n, simpF.d)} = ${pct} del inmueble`;
+  }
+
+  // Resaltar botón activo
+  document.querySelectorAll('.quick-btn').forEach(btn => {
+    btn.classList.toggle('active', +btn.dataset.n === rawN && +btn.dataset.d === rawD);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   COPIAR AL PORTAPAPELES
+══════════════════════════════════════════ */
+
+function copyToClipboard() {
+  const { rawN, rawD, nHeirs, names, history } = state;
+  const { hf, orig, simpF } = calcResults(rawN, rawD, nHeirs);
+  const pct         = toPercent(hf.n, hf.d);
+  const causantePct = toPercent(rawN, rawD);
+
+  let txt = 'CÁLCULO DE FRACCIONES SUCESORIAS\n';
+  txt += '====================================\n\n';
+
+  if (history.length > 0) {
+    txt += 'HISTORIAL:\n';
+    history.forEach((h, i) => {
+      const os = h.orig ? ` = ${fStr(h.orig.n, h.orig.d)}` : '';
+      const ns = h.names.map((n, j) => n || ('Heredero ' + (j + 1))).join(', ');
+      txt += `  ${i + 1}. ${fStr(h.rawN, h.rawD)} ÷ ${h.nHeirs} = ${fStr(h.hf.n, h.hf.d)}${os} c/u → ${ns}\n`;
+    });
+    txt += '\n';
+  }
+
+  const simpStr = (simpF.n !== rawN || simpF.d !== rawD) ? ` = ${fStr(simpF.n, simpF.d)}` : '';
+  txt += 'TRANSMISIÓN ACTUAL:\n';
+  txt += `  Fracción del causante: ${fStr(rawN, rawD)}${simpStr} (${causantePct} del inmueble)\n`;
+  txt += `  Número de herederos: ${nHeirs}\n`;
+  txt += `  Fracción por heredero (simplificada): ${fStr(hf.n, hf.d)} (${pct})\n`;
+  if (orig) {
+    txt += `  Fracción por heredero (denominador original ${rawD}): ${fStr(orig.n, orig.d)}\n`;
+  }
+
+  txt += '\nADJUDICACIÓN:\n';
+  for (let i = 0; i < nHeirs; i++) {
+    const nm = names[i] || ('Heredero ' + (i + 1));
+    const os = orig ? ` = ${fStr(orig.n, orig.d)}` : '';
+    txt += `  • ${nm}: ${fStr(hf.n, hf.d)}${os} = ${pct}\n`;
+  }
+
+  const btn = document.getElementById('btnCopy');
+
+  const markCopied = () => {
+    if (!btn) return;
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('btn-copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar para el expediente';
+      btn.classList.remove('btn-copied');
+    }, 2500);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(markCopied).catch(() => fallbackCopy(txt, markCopied));
+  } else {
+    fallbackCopy(txt, markCopied);
+  }
+}
+
+function fallbackCopy(txt, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+/* ═══════════════════════════════════════════
+   TRANSMITIR FRACCIÓN
+══════════════════════════════════════════ */
+
+function transmit() {
+  const { rawN, rawD, nHeirs, names } = state;
+  const { hf, orig } = calcResults(rawN, rawD, nHeirs);
+
+  // Guardar en historial
+  state.history.push({ rawN, rawD, nHeirs, names: [...names], hf, orig });
+  saveHistory();
+
+  // La nueva fracción del causante es la fracción de cada heredero
+  const newF = orig ? { n: orig.n, d: orig.d } : { n: hf.n, d: hf.d };
+  state.rawN = newF.n;
+  state.rawD = newF.d;
+  state.nHeirs = 2;
+  state.names  = ['Heredero 1', 'Heredero 2'];
+
+  document.getElementById('inputN').value = newF.n;
+  document.getElementById('inputD').value = newF.d;
+
+  updateFractionInfo();
+  renderHeirsList();
+  renderResult();
+  renderHistory();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════════════
+   HISTORIAL
+══════════════════════════════════════════ */
+
+function saveHistory() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state.history)); } catch(e) {}
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) state.history = JSON.parse(raw);
+  } catch(e) {
+    state.history = [];
+  }
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+
+  if (state.history.length === 0) {
+    container.innerHTML = '<div class="history-empty">No hay transmisiones registradas.</div>';
+    return;
+  }
+
+  let html = '<div class="history-list">';
+  state.history.forEach((h, i) => {
+    const os = h.orig ? ` = ${fStr(h.orig.n, h.orig.d)}` : '';
+    const ns = h.names.map((n, j) => escHtml(n || ('Heredero ' + (j + 1)))).join(', ');
+    html += `
+      <div class="history-item">
+        <div class="history-num">${i + 1}</div>
+        <div>
+          <div class="history-text">
+            ${fStr(h.rawN, h.rawD)} ÷ ${h.nHeirs} heredero${h.nHeirs !== 1 ? 's' : ''}
+            = <strong>${fStr(h.hf.n, h.hf.d)}</strong>${os} c/u
+          </div>
+          <div class="history-names">→ ${ns}</div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════
+   NUEVO CÁLCULO
+══════════════════════════════════════════ */
+
+function resetCalc() {
+  state.rawN   = 1;
+  state.rawD   = 2;
+  state.nHeirs = 2;
+  state.names  = ['Heredero 1', 'Heredero 2'];
+
+  document.getElementById('inputN').value = 1;
+  document.getElementById('inputD').value = 2;
+
+  updateFractionInfo();
+  renderHeirsList();
+  renderResult();
+}
+
+/* ═══════════════════════════════════════════
+   UTILIDADES
+══════════════════════════════════════════ */
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ═══════════════════════════════════════════
+   EVENTOS
+══════════════════════════════════════════ */
+
+function initEvents() {
+  // Numerador
+  document.getElementById('inputN').addEventListener('input', e => {
+    let v = parseInt(e.target.value, 10);
+    if (isNaN(v) || v < 1) v = 1;
+    state.rawN = v;
+    updateFractionInfo();
+    renderResult();
+  });
+
+  // Denominador
+  document.getElementById('inputD').addEventListener('input', e => {
+    let v = parseInt(e.target.value, 10);
+    if (isNaN(v) || v < 1) v = 1;
+    state.rawD = v;
+    updateFractionInfo();
+    renderResult();
+  });
+
+  // Botones de acceso rápido
+  document.querySelectorAll('.quick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.rawN = +btn.dataset.n;
+      state.rawD = +btn.dataset.d;
+      document.getElementById('inputN').value = state.rawN;
+      document.getElementById('inputD').value = state.rawD;
+      updateFractionInfo();
+      renderResult();
+    });
+  });
+
+  // Restar heredero
+  document.getElementById('btnMinus').addEventListener('click', () => {
+    if (state.nHeirs <= 1) return;
+    state.nHeirs--;
+    state.names.splice(state.nHeirs);
+    renderHeirsList();
+    renderResult();
+  });
+
+  // Agregar heredero
+  document.getElementById('btnPlus').addEventListener('click', () => {
+    if (state.nHeirs >= 10) return;
+    state.nHeirs++;
+    if (state.names.length < state.nHeirs) {
+      state.names.push('Heredero ' + state.nHeirs);
+    }
+    renderHeirsList();
+    renderResult();
+  });
+
+  // Nuevo cálculo
+  document.getElementById('btnNew').addEventListener('click', resetCalc);
+
+  // Limpiar historial
+  document.getElementById('btnClearHistory').addEventListener('click', () => {
+    if (state.history.length === 0) return;
+    state.history = [];
+    try { localStorage.removeItem(LS_KEY); } catch(e) {}
+    renderHistory();
+  });
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+
+function init() {
+  loadHistory();
+  updateFractionInfo();
+  renderHeirsList();
+  renderResult();
+  renderHistory();
+  initEvents();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
